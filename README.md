@@ -371,20 +371,22 @@ Behaviour:
 
 ### AG-UI event mapping
 
-The AG-UI writer translates internal `RunEvent` types into AG-UI SSE events:
+The AG-UI writer translates internal `RunEvent` types into AG-UI SSE events.
+The AG-UI event type is used as the SSE `event:` name and is also sent as the
+`type` property of every `data:` payload, which is what AG-UI clients decode:
 
 | `RunEventType`     | AG-UI event                                            |
 | ------------------ | ------------------------------------------------------ |
 | `RunStarted`       | `RUN_STARTED`                                          |
 | `RunFinished`      | `RUN_FINISHED`                                         |
-| `Error`            | `RUN_ERROR`                                            |
-| `MessageStart`     | `TEXT_MESSAGE_START`                                   |
-| `TextDelta`        | `TEXT_MESSAGE_CONTENT`                                 |
-| `MessageEnd`       | `TEXT_MESSAGE_END`                                     |
-| `ToolCall`         | `TOOL_CALL_START` + `TOOL_CALL_ARGS`                   |
-| `ToolResult`       | Custom `tool_result`                                   |
+| `Error`            | `RUN_ERROR` (exception type in `code`)                 |
+| `TextDelta`        | `TEXT_MESSAGE_CHUNK`                                   |
+| `ToolCall`         | `TOOL_CALL_START` + `TOOL_CALL_ARGS` + `TOOL_CALL_END` |
+| `ToolResult`       | `TOOL_CALL_RESULT`                                     |
 | `AgentHandoff`     | `STEP_FINISHED` (current) + `STEP_STARTED` (next)      |
-| `StateSnapshot`    | `STATE_SNAPSHOT`                                       |
+
+`RUN_STARTED` and `RUN_FINISHED` carry the `threadId` query parameter of the
+events request; without one, the run id is used as the thread id.
 
 ### SSE security model
 
