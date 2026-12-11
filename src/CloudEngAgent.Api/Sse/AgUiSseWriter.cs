@@ -221,7 +221,7 @@ internal static class AgUiSseWriter
 
     /// <summary>
     /// Returns <c>true</c> if the stream should be closed after this event
-    /// (terminal AG-UI events: <c>RunFinished</c>, <c>RunError</c>).
+    /// (terminal AG-UI events: <c>RUN_FINISHED</c>, <c>RUN_ERROR</c>).
     /// </summary>
     private static async Task<bool> WriteEventAsync(HttpContext context, RunEvent evt, Guid runId, string? threadId)
     {
@@ -238,7 +238,7 @@ internal static class AgUiSseWriter
             sb.Append("id: ").Append(evt.SequenceNo.ToString(CultureInfo.InvariantCulture)).Append('\n');
             sb.Append("event: ").Append(eventType).Append('\n');
             sb.Append("data: ").Append(data).Append("\n\n");
-            terminal |= eventType is "RunFinished" or "RunError";
+            terminal |= eventType is AgUiEventMapper.RunFinished or AgUiEventMapper.RunError;
         }
 
         await context.Response.WriteAsync(sb.ToString(), context.RequestAborted).ConfigureAwait(false);

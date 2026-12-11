@@ -6,6 +6,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>CloudEngAgent.Api.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\CloudEngAgent.Application\CloudEngAgent.Application.csproj" />
     <ProjectReference Include="..\CloudEngAgent.Infrastructure\CloudEngAgent.Infrastructure.csproj" />
   </ItemGroup>

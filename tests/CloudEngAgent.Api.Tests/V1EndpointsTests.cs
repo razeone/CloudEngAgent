@@ -122,9 +122,23 @@ public class V1EndpointsTests : IClassFixture<ApiFactory>
 
         var (events, lastId) = await ReadSseAsync(resp, cts.Token);
 
-        events.Select(e => e.evt).Should().Contain("RunStarted");
-        events.Select(e => e.evt).Should().Contain(new[] { "TextMessageChunk", "ToolCallStart", "ToolCallResult" });
-        events.Last().evt.Should().Be("RunFinished");
+        events.Select(e => e.evt).Should().Contain("RUN_STARTED");
+        events.Select(e => e.evt).Should().Contain(new[] { "TEXT_MESSAGE_CHUNK", "TOOL_CALL_START", "TOOL_CALL_RESULT" });
+        events.Last().evt.Should().Be("RUN_FINISHED");
+
+        // AG-UI clients decode events from the data line, so every payload
+        // must carry the event type.
+        foreach (var (_, evt, data) in events)
+        {
+            using var doc = JsonDocument.Parse(data);
+            doc.RootElement.GetProperty("type").GetString().Should().Be(evt);
+        }
+
+        // No threadId query parameter: the run id stands in for the thread.
+        using (var started = JsonDocument.Parse(events.First(e => e.evt == "RUN_STARTED").data))
+        {
+            started.RootElement.GetProperty("threadId").GetString().Should().Be(startResp.RunId.ToString());
+        }
 
         // Monotonic ids
         var ids = events.Select(e => e.id).ToArray();
@@ -162,9 +176,9 @@ public class V1EndpointsTests : IClassFixture<ApiFactory>
         var (events, _) = await ReadSseAsync(resp, cts.Token);
 
         // SequenceNo 0 corresponds to RunStarted; with Last-Event-ID=0 we should
-        // resume *after* it — the first event we see must not be RunStarted.
+        // resume *after* it — the first event we see must not be RUN_STARTED.
         events.Should().NotBeEmpty();
-        events.First().evt.Should().NotBe("RunStarted");
+        events.First().evt.Should().NotBe("RUN_STARTED");
     }
 
     [Fact]
@@ -242,7 +256,7 @@ public class V1EndpointsTests : IClassFixture<ApiFactory>
                 {
                     events.Add((curId, curEvent, curData));
                     if (curId > lastId) lastId = curId;
-                    if (curEvent is "RunFinished" or "RunError") return (events, lastId);
+                    if (curEvent is "RUN_FINISHED" or "RUN_ERROR") return (events, lastId);
                 }
 
                 curEvent = curData = null;
